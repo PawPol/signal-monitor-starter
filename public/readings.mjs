@@ -10,8 +10,17 @@ export function parseReadings(input, previousTime = null, now = Date.now()) {
       if (parts.length !== 2 || !/(?:Z|[+-]\d{2}:\d{2})$/i.test(parts[0].trim())) {
         throw new Error('Use an ISO timestamp with timezone, then a comma and a number.');
       }
-      const at = Date.parse(parts[0].trim());
-      if (!Number.isFinite(at)) throw new Error('Check the timestamp on each line.');
+      const timestamp = parts[0].trim();
+      const day = timestamp.slice(0, 10);
+      const midnight = new Date(day + 'T00:00:00Z');
+      const at = Date.parse(timestamp);
+      if (
+        !Number.isFinite(at) ||
+        !Number.isFinite(midnight.getTime()) ||
+        midnight.toISOString().slice(0, 10) !== day
+      ) {
+        throw new Error('Check the timestamp on each line.');
+      }
       return { at, value: reading(parts[1].trim()) };
     });
   }

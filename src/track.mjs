@@ -15,6 +15,8 @@ const questions = {
 const metrics = ['slope', 'memory', 'level', 'spread'];
 const directions = ['either', 'up', 'down'];
 const goals = ['balanced', 'early', 'quiet'];
+const minimumThreshold = 0.000001;
+const maximumThreshold = 1e9;
 
 function requireOption(value, options, label) {
   if (!options.includes(value)) throw new Error('Choose a valid ' + label + '.');
@@ -110,6 +112,9 @@ function recommendationOptions(kind, s, values) {
 function clampWidth(n) {
   return Math.max(2, Math.min(40, Math.round(n)));
 }
+function clampThreshold(n) {
+  return Math.max(minimumThreshold, Math.min(maximumThreshold, n));
+}
 function relevantMarks(s, marks) {
   return marks.filter(
     (m) => s.direction === 'either' || (s.direction === 'up' ? m.direction > 0 : m.direction < 0),
@@ -129,10 +134,11 @@ function detectTimingSegments(study, values) {
   return alarms;
 }
 export function view(state) {
-  const kind = state.active,
-    s = state.studies[kind],
-    t = trace(kind, s),
-    simulatedStudy = simulated(kind);
+  const kind = state.active;
+  const study = state.studies[kind];
+  const s = { ...study, threshold: clampThreshold(study.threshold) };
+  const t = trace(kind, s);
+  const simulatedStudy = simulated(kind);
   const alarms = kind === 'runtime' ? detectTimingSegments(s, t.values) : detect(t.values, s);
   const canScore = simulatedStudy && s.metric === studies[kind].metric;
   const marks = relevantMarks(s, t.marks);
@@ -165,7 +171,7 @@ export function view(state) {
           id: offer.id,
           profile: offer.arm.id,
           width: offer.width,
-          threshold: offer.threshold,
+          threshold: clampThreshold(offer.threshold),
           applied: offer.applied,
           rating: state.observations[offer.id]?.reward ?? null,
           offeredAt: offer.time,
@@ -191,7 +197,7 @@ export function apply(state, action, input = {}) {
       const metric = requireOption(input.metric, metrics, 'change type');
       const direction = requireOption(input.direction, directions, 'change direction');
       const w = number(input.width, 2, 40, 'window length', true);
-      const threshold = number(input.threshold, 0.000001, 1e9, 'minimum change');
+      const threshold = number(input.threshold, minimumThreshold, maximumThreshold, 'minimum change');
       const name = kind === 'custom' ? text(input.name, 48, 'measurement name') : s.name;
       const unit = kind === 'custom' ? text(input.unit, 18, 'unit') : s.unit;
       if (kind === 'custom' && s.points.length && unit !== s.unit)
@@ -277,7 +283,7 @@ export function apply(state, action, input = {}) {
         kind,
         time: Date.now(),
         width: clampWidth(s.baseWidth * w),
-        threshold: s.baseThreshold * t,
+        threshold: clampThreshold(s.baseThreshold * t),
         applied: false,
       };
       state.offers[id] = offer;
@@ -299,7 +305,7 @@ export function apply(state, action, input = {}) {
       if (action === 'use') {
         if (offer.applied) return;
         s.width = offer.width;
-        s.threshold = offer.threshold;
+        s.threshold = clampThreshold(offer.threshold);
         offer.applied = true;
         return { activity: 'Applied an alert setting' };
       }

@@ -198,6 +198,29 @@ test('rating corrections replace a vote, applying an issued setting is independe
     ['balanced', 'quick', 'steady'],
   );
 });
+test('suggested and saved thresholds stay within the monitoring brief limits', () => {
+  for (const [goal, profile, limit, oldThreshold] of [
+    ['early', 'Quick', 0.000001, 0.0000008],
+    ['quiet', 'Steady', 1e9, 1.25e9],
+  ]) {
+    const s = initialState();
+    apply(s, 'brief', brief({ goal, threshold: limit }));
+    apply(s, 'suggest');
+    const offer = view(s).suggestion;
+    assert.equal(offer.profile, profile);
+    assert.equal(offer.threshold, limit);
+
+    // A previous version could persist an out-of-range suggestion or setting.
+    s.offers[offer.id].threshold = oldThreshold;
+    assert.equal(view(s).suggestion.threshold, limit);
+    apply(s, 'use', { id: offer.id });
+    assert.equal(s.studies.trend.threshold, limit);
+    s.studies.trend.threshold = oldThreshold;
+    const threshold = view(s).threshold;
+    assert.equal(threshold, limit);
+    apply(s, 'brief', brief({ goal, threshold }));
+  }
+});
 test('paced simulation exposes only arrived samples, reopens consistently and resumes without a background process', () => {
   const s = initialState();
   apply(s, 'select', { kind: 'ar' });
@@ -251,4 +274,12 @@ test('the paste field rejects missing readings and preserves measured zero, incl
   assert.deepEqual(view(state).timestamps, [0, 1000]);
   assert.deepEqual(view(state).values, [0, 1]);
   assert.throws(() => apply(state, 'record', { kind: 'custom', points: zero }), /time order/);
+});
+
+test('timestamped readings reject impossible calendar dates and preserve offsets', async () => {
+  const { parseReadings } = await import('../public/readings.mjs');
+  assert.throws(() => parseReadings('2026-02-30T10:00:00Z,7'), /Check the timestamp/);
+  assert.deepEqual(parseReadings('2024-02-29T10:00:00-05:00,7'), [
+    { at: Date.parse('2024-02-29T15:00:00Z'), value: 7 },
+  ]);
 });
