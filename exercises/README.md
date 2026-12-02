@@ -1,0 +1,34 @@
+# Build your workshop feature
+
+Open **Student workshop** in your app. Each teammate picks one of these features. The three cards use different shortlists, keep separate histories and can coexist after your pull requests merge. The app’s main recommendation is a working example you can demonstrate on day one. You own the card you choose.
+
+| Feature ID | Starting card | The file you change |
+| --- | --- | --- |
+| `first-choice` | My alert suggestion | `src/features/first-choice.mjs` |
+| `early-alert` | My early warning | `src/features/early-alert.mjs` |
+| `quiet-shift` | My quiet shift | `src/features/quiet-shift.mjs` |
+
+## Monday · Make one change for your user
+
+1. On a personal branch, open your feature file. Give its title or question words your user would recognize. If you own early warning, have a researcher compare Quick with Balanced. If you own quiet shift, compare Balanced with Steady. Keep the same readings for these checks.
+2. Open your app, choose **Student workshop**, select your feature and click **Suggest for me**. Explain who can use this result and give an example.
+3. Run `node exercises/check.mjs 1 FEATURE`, replacing `FEATURE` with your ID (such as `first-choice`). Ask a partner to review your diff and test the preview. Save the PR and preview links.
+
+## Tuesday · Save and share evidence
+
+The app sends a chosen option ID to `student.save`. The service finds the signed-in user’s project for **this card**. Implement `saveChoice` to store the starting choice for this user. Empty means the user cleared it. Storage, the shared activity list and the polling code are provided.
+
+1. Pick a choice, click **Save my choice**, reload, then replace it and clear it. Sign into a second account and check that it has its own blank choice.
+2. On two devices, sign in with two aliases in the same room. Have one save and the other watch the shared activity panel update by itself. Only a generic action with the actor and time belongs on that panel. To demonstrate a shared value too, use the separate **Save room choice** control. Your partner should see the new room choice itself appear without refreshing. Your personal card stays private. A hosted preview without a connected database supports a private demo. Use a database-backed deployment for the two-device check.
+3. Run `node exercises/check.mjs 2 FEATURE`. The command includes Monday’s check. Record a three-step test your partner can repeat.
+
+## Wednesday · Connect feedback to recommendations
+
+Your card can already display an eligible choice. Keep each rating attached to the exact decision shown. Implement `recordVote` with the shared bandit helper. In `scoreChoices`, connect the card’s saved observations to the existing ranking calculation.
+
+- The helper signature is `observe(history, decisionId, arm, reward)`. Each displayed `offer` includes its decision ID and a frozen `arm`. The project has a private `observations` collection. Positive is +1 and negative is -1.
+- Use two fresh accounts and the same context, choices and starting preference. Ask for the same suggestion. Rate it positively in one account and negatively in the other, then ask again. Compare the decisions. If the winning option stays the same, inspect its learned adjustment.
+- Try rating the same decision twice and correcting it. Record the number of distinct rated decisions. Use `node exercises/check.mjs 3 FEATURE` to check that the higher rating increases the same option’s learned adjustment under identical conditions.
+- Give a classmate your live preview link and watch them use the feature. Make one improvement in response, and keep before-and-after evidence with your PR.
+
+The daily checker uses disposable in-memory accounts. The managed-laptop deployment and activity checks are additional live tests. For Thursday, bring your personal PR, the demo URL, one repeatable test and the evidence for your feature.

@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.vercel/
+.classroom/
+.data/
+data-local/
+*.sqlite
+*.sqlite-*
+*.db
+.DS_Store

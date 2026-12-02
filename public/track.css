@@ -1,0 +1,348 @@
+:root {
+  --class-ink: #142e38;
+  --class-paper: #fff;
+  --class-edge: #cfdbd8;
+  --class-accent: #006f69;
+  --class-font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --ink: #172d34;
+  --muted: #50666c;
+  --teal: #006f69;
+  --paper: #fff;
+  --edge: #d0ddda;
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f4f7f5;
+  color: var(--ink);
+  font-family: var(--class-font);
+  line-height: 1.5;
+}
+[hidden] {
+  display: none !important;
+}
+.sig-wrap {
+  width: min(1160px, calc(100% - 3rem));
+  margin: auto;
+}
+.sig-header {
+  background: #11292f;
+  color: #f7fbf8;
+}
+.sig-header-row {
+  min-height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sig-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  color: white;
+  text-decoration: none;
+}
+.sig-mark {
+  display: inline-grid;
+  place-items: center;
+  font:
+    36px/1 Georgia,
+    serif;
+  width: 34px;
+  height: 32px;
+  border-radius: 8px;
+  background: #94ebcd;
+  color: #17332c;
+}
+.sig-header-right,
+.sig-kicker,
+.sig-legend {
+  font-family: var(--mono);
+}
+.sig-header-right {
+  font-size: 0.79rem;
+  color: #cbdfd9;
+}
+.sig-intro {
+  padding: 32px 0 18px;
+}
+.sig-intro h1 {
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  font-weight: 650;
+  line-height: 1.03;
+  letter-spacing: -0.065em;
+  margin: 0 0 10px;
+}
+.sig-intro p {
+  margin: 0;
+  max-width: 67ch;
+  color: var(--muted);
+  font-size: 1.01rem;
+}
+#app {
+  margin: 18px 0 40px;
+}
+#sig-message {
+  font-size: 0.92rem;
+  min-height: 1.2em;
+  margin-bottom: 6px;
+  color: #205650;
+}
+#sig-message[data-error='yes'] {
+  color: #982f20;
+}
+.sig-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.sig-panel {
+  min-width: 0;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  padding: clamp(16px, 2vw, 25px);
+  box-shadow: 0 3px 16px #173e3507;
+}
+.sig-panel h2 {
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.17;
+  margin: 3px 0 12px;
+}
+.sig-kicker {
+  color: var(--teal);
+  text-transform: uppercase;
+  letter-spacing: 0.085em;
+  font-size: 0.69rem;
+  font-weight: 700;
+}
+.sig-panel-top,
+.sig-actions,
+.sig-data-controls,
+.sig-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sig-panel-top {
+  justify-content: space-between;
+  align-items: start;
+}
+.sig-note,
+.sig-measure p {
+  color: var(--muted);
+  font-size: 0.91rem;
+}
+.sig-source-copy,
+.sig-note {
+  margin: 0.4rem 0 1rem;
+}
+.sig-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #435b61;
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+.sig-panel :is(input, textarea, select) {
+  width: 100%;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 400;
+  border: 1px solid #b9c9c7;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 8px 9px;
+}
+.sig-panel textarea {
+  resize: vertical;
+}
+.sig-panel button {
+  min-height: 38px;
+  border: 1px solid #aebfbb;
+  border-radius: 8px;
+  padding: 0.48rem 0.8rem;
+  background: #fff;
+  color: #254944;
+  font: inherit;
+  font-weight: 650;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.sig-panel button:hover {
+  background: #eef7f2;
+}
+.sig-panel button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.sig-panel .sig-primary,
+.sig-panel button[aria-pressed='true'] {
+  background: #006f69;
+  border-color: #006f69;
+  color: white;
+}
+.sig-panel .sig-primary:hover {
+  background: #015a54;
+}
+.sig-panel :focus-visible,
+.sig-brand:focus-visible {
+  outline: 3px solid #d77b20;
+  outline-offset: 3px;
+}
+.sig-brief form,
+.sig-brief #sig-custom-fields {
+  display: grid;
+  gap: 10px;
+}
+.sig-brief .sig-primary {
+  margin-top: 3px;
+}
+.sig-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.sig-chart-area {
+  background: #102c33;
+  border-radius: 11px;
+  padding: 4px;
+}
+.sig-chart-area canvas {
+  display: block;
+  width: 100%;
+  height: 220px;
+}
+.sig-legend {
+  font-size: 0.65rem;
+  margin: 6px 0 13px;
+  gap: 12px;
+  color: var(--muted);
+}
+.sig-legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.sig-legend i {
+  height: 3px;
+  width: 12px;
+  background: #007f74;
+  border-radius: 1px;
+}
+.sig-legend .sig-alarm-dot {
+  background: #ab641b;
+}
+.sig-legend .sig-truth-dot {
+  background: #5a6d91;
+}
+.sig-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-bottom: 14px;
+}
+.sig-metrics div {
+  border-left: 2px solid var(--edge);
+  padding-left: 8px;
+}
+.sig-metrics small {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.sig-metrics strong {
+  font: 600 0.99rem var(--mono);
+}
+.sig-data-controls {
+  align-items: end;
+}
+.sig-data-controls label {
+  max-width: 105px;
+}
+.sig-actions {
+  margin: 10px 0 4px;
+}
+.sig-rows {
+  margin-top: 15px;
+  font-size: 0.85rem;
+}
+.sig-rows summary {
+  cursor: pointer;
+  color: var(--teal);
+}
+.sig-panel table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.65rem 0 0.9rem;
+  font-size: 0.83rem;
+  font-variant-numeric: tabular-nums;
+}
+.sig-panel td,
+.sig-panel th {
+  text-align: left;
+  border-bottom: 1px solid #d6e0dc;
+  padding: 5px 3px;
+}
+.sig-panel th {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.sig-panel h3 {
+  font-size: 1.25rem;
+  letter-spacing: -0.025em;
+  margin: 12px 0 2px;
+}
+.sig-panel h3 + p {
+  font-size: 0.9rem;
+  margin: 2px 0;
+}
+.sig-feedback {
+  background: #f2fbf7;
+}
+.sig-measure {
+  border-top: 1px solid var(--edge);
+  padding-top: 12px;
+}
+.sig-measure p {
+  margin: 4px 0 10px;
+}
+#student-feature {
+  margin: 18px 0;
+}
+@media (max-width: 800px) {
+  .sig-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sig-wrap {
+    width: calc(100% - 1.5rem);
+  }
+  .sig-intro {
+    padding-top: 24px;
+  }
+}
+@media (max-width: 420px) {
+  .sig-compact {
+    width: 100%;
+  }
+  .sig-metrics {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 8px;
+  }
+  .sig-metrics div {
+    min-width: 0;
+  }
+  .sig-chart-area canvas {
+    height: 180px;
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "signal-monitor-starter",
+  "version": "1.0.0",
+  "description": "A student research app for detecting changes in signals and learning which alert settings are useful.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.1.0"
+  }
+}

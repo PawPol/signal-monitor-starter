@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "public",
+  "functions": { "api/classroom.mjs": { "maxDuration": 30 } },
+  "headers": [
+    { "source": "/api/classroom", "headers": [{ "key": "Cache-Control", "value": "no-store" }] }
+  ]
+}

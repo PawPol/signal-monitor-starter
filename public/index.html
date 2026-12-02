@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="classroom-track" content="signals" />
+    <meta name="classroom-room-heading" content="Monitoring goal for this room" />
+    <meta name="theme-color" content="#111f30" />
+    <title>Signal Monitor · Research studio</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/classroom.css" />
+    <link rel="stylesheet" href="/track.css" />
+    <script type="module" src="/track.mjs"></script>
+    <script type="module" src="/student-feature.mjs"></script>
+  </head>
+  <body>
+    <header class="sig-header">
+      <div class="sig-wrap sig-header-row">
+        <a class="sig-brand" href="#sig-title" aria-label="Signal Monitor home"
+          ><span class="sig-mark" aria-hidden="true">∿</span> Signal Monitor</a
+        >
+        <span class="sig-header-right">Research studio</span>
+      </div>
+    </header>
+    <div class="sig-wrap">
+      <section class="sig-intro" aria-labelledby="sig-title">
+        <h1 id="sig-title">Find the change.</h1>
+        <p>
+          Watch a signal, choose the change you care about, and check how early your detector
+          catches it.
+        </p>
+      </section>
+      <section id="classroom"></section>
+      <main id="app" hidden>
+        <div id="sig-message" role="status" aria-live="polite"></div>
+        <div class="sig-workspace">
+          <section class="sig-panel sig-trace">
+            <div class="sig-panel-top">
+              <div>
+                <span class="sig-kicker">Observation desk</span>
+                <h2 id="sig-trace-name">Signal trace</h2>
+              </div>
+              <label class="sig-compact"
+                >Signal
+                <select id="sig-kind">
+                  <option value="trend">Turning trend</option>
+                  <option value="ar">Changing memory · AR(1)</option>
+                  <option value="custom">My measurements</option>
+                  <option value="runtime">Browser timing</option>
+                </select>
+              </label>
+            </div>
+            <p id="sig-source-copy" class="sig-note"></p>
+            <div class="sig-chart-area">
+              <canvas id="sig-chart" role="img" aria-label="Plot of the observed signal"></canvas>
+            </div>
+            <div class="sig-legend">
+              <span><i></i> Observations</span
+              ><span><i class="sig-alarm-dot"></i> Estimated change</span
+              ><span id="sig-truth-legend" hidden
+                ><i class="sig-truth-dot"></i> Reference change</span
+              >
+            </div>
+            <div id="sig-metrics" class="sig-metrics"></div>
+            <div id="sig-playbar" class="sig-data-controls">
+              <label
+                >Random seed<input id="sig-seed" type="number" min="0" max="4294967295" step="1"
+              /></label>
+              <button id="sig-full" type="button">Load recording</button
+              ><button id="sig-play" type="button">Replay from start</button>
+              <button id="sig-pause" type="button" hidden>Pause replay</button>
+            </div>
+            <div id="sig-runtime-box" class="sig-measure" hidden>
+              <p>
+                Measure the milliseconds your browser takes to repeat a fixed calculation.
+                Collection runs while this page is visible. Closing the tab stops it.
+              </p>
+              <button type="button" id="sig-collect">Start live measurement</button>
+            </div>
+            <form id="sig-observations" class="sig-measure" hidden>
+              <label
+                >New readings<textarea
+                  id="sig-values"
+                  rows="2"
+                  placeholder="4, 4, 4, 9, 9, 9"
+                ></textarea>
+              </label>
+              <p>
+                Enter readings in order. The app assigns one-second intervals. The first batch ends
+                now and later batches continue that sample clock. For actual observation times,
+                enter one ISO timestamp and value on each line, separated by a comma.
+              </p>
+              <button type="submit">Record readings</button>
+            </form>
+            <div class="sig-actions">
+              <button type="button" id="sig-export">Download readings as CSV</button
+              ><button type="button" id="sig-reset" hidden>Start a new series</button>
+            </div>
+            <details class="sig-rows">
+              <summary>Latest readings</summary>
+              <div id="sig-recent"></div>
+            </details>
+          </section>
+          <section class="sig-panel sig-brief">
+            <span class="sig-kicker">Monitoring brief</span>
+            <h2>What are you looking for?</h2>
+            <form id="sig-brief">
+              <div id="sig-custom-fields" hidden>
+                <label>Measurement name<input id="sig-name" maxlength="48" /></label
+                ><label>Unit<input id="sig-unit" maxlength="18" /></label>
+              </div>
+              <label
+                >Research question<textarea
+                  id="sig-question"
+                  rows="3"
+                  maxlength="220"
+                  required
+                ></textarea>
+              </label>
+              <label
+                >Type of change<select id="sig-metric">
+                  <option value="slope">Slope · trend bends</option>
+                  <option value="memory">Memory · readings follow each other differently</option>
+                  <option value="level">Level · average moves</option>
+                  <option value="spread">Spread · variability changes</option>
+                </select></label
+              >
+              <label
+                >Direction<select id="sig-direction">
+                  <option value="either">Either direction</option>
+                  <option value="up">Increase only</option>
+                  <option value="down">Decrease only</option>
+                </select></label
+              >
+              <div class="sig-pair">
+                <label
+                  >Window (readings)<input
+                    id="sig-width"
+                    type="number"
+                    min="2"
+                    max="40"
+                    step="1"
+                    required
+                /></label>
+                <label
+                  >Minimum change<input
+                    id="sig-threshold"
+                    type="number"
+                    min="0.000001"
+                    max="1000000000"
+                    step="any"
+                    required
+                /></label>
+              </div>
+              <label
+                >Alert preference<select id="sig-goal">
+                  <option value="balanced">Balance speed and noise</option>
+                  <option value="early">Prioritize an early warning</option>
+                  <option value="quiet">Prefer fewer interruptions</option>
+                </select></label
+              >
+              <button id="sig-save" class="sig-primary" type="submit">Save monitoring brief</button>
+            </form>
+          </section>
+          <section class="sig-panel sig-evidence">
+            <span class="sig-kicker">Detector evidence</span>
+            <h2>Where did it change?</h2>
+            <p class="sig-note" id="sig-detector-summary"></p>
+            <div id="sig-alarms"></div>
+            <button id="sig-reference" type="button">Compare with reference changes</button>
+            <p class="sig-note" id="sig-reference-hint"></p>
+            <div id="sig-score"></div>
+          </section>
+          <section class="sig-panel sig-feedback">
+            <span class="sig-kicker">Adaptive settings</span>
+            <h2>Which alerts suit you?</h2>
+            <p class="sig-note">
+              Ask for a setting, then rate whether it suits your research goal. Your feedback helps
+              choose the next setting. You decide when to apply it.
+            </p>
+            <button id="sig-suggest" type="button" class="sig-primary">
+              Suggest an alert setting
+            </button>
+            <div id="sig-offer" hidden>
+              <h3 id="sig-offer-title"></h3>
+              <p id="sig-offer-explanation"></p>
+              <div class="sig-actions">
+                <button id="sig-vote-up" type="button">Useful</button
+                ><button id="sig-vote-down" type="button">Not useful</button
+                ><button id="sig-use" type="button">Apply setting</button>
+              </div>
+              <p class="sig-note" id="sig-offer-status"></p>
+            </div>
+          </section>
+        </div>
+        <section id="student-feature"></section>
+      </main>
+    </div>
+  </body>
+</html>
