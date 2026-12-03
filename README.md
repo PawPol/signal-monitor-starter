@@ -5,11 +5,17 @@ Build a research application for someone watching a changing measurement. Choose
 ## Open this starter from Slack
 
 1. Sign in to GitHub with your own school-approved account and accept your invitation to the source repository. If GitHub shows a 404, check which account is signed in and ask the Guide to verify access.
-2. One teammate opens **Fork → Create fork**. Choose that partner’s account as the owner. Share the resulting **group repository** URL with the group and invite every teammate through **Settings → Collaborators**. Each teammate accepts with their own account.
-3. The fork owner imports the **group fork** into Vercel as a new project. Use the repository root and the **Other** framework preset. The repository supplies its deployment settings. Deploy and open the resulting **live app URL** from a second laptop. Monday’s hosted preview can run a private demo before a database is attached.
-4. Each student clones the group fork, creates an individual branch such as `day-1/fern-first-change`, and asks Claude Code for one visible change. In the pull request, check that the **base repository is the group's fork** and the **base branch is main**. A teammate checks the preview and reviews the change before it is merged.
+2. Partner A selects **Use this template → Create a new repository** and creates one **public** repository for the pair or trio. Teammates watch the setup. Partner A shares the team repo link and invites every teammate through **Settings → Collaborators**. Each teammate accepts with their own account.
+3. On Day 1, each student opens **Code → Local → HTTPS** in the **team repository** and copies its clone URL. In Terminal, replace the example URL and folder name with your team’s values.
 
-Record three links in your Build Log: the group fork, the deployed website, and **your** pull request. A pull request may have its own Vercel preview URL. Your Guide can help if the preview requests access.
+   ```sh
+   git clone https://github.com/TEAM-OWNER/TEAM-REPO.git
+   cd TEAM-REPO
+   ```
+
+4. Run the starter locally. Each student creates an individual branch such as `day-1/fern-first-change` and uses approved Claude Code (`claude`) or the GitHub Copilot CLI backup (`copilot`) to make one visible change. Open the pull request against your **team repository’s `main`**. Have a teammate review your diff and run the branch locally or open its Vercel preview when available, then merge.
+
+In your Build Log, save the team repository link and your own pull request. Add the deployed app link on Day 2.
 
 ## Run on your own laptop
 
@@ -17,10 +23,11 @@ Install Node.js 24 LTS, open the folder containing this README in Terminal, then
 
 ```sh
 npm ci
+npm test
 npm start
 ```
 
-Open the local address printed in Terminal, normally `http://127.0.0.1:3000`. Stop the server with **Ctrl+C**. The local server uses SQLite and creates `.classroom/data.sqlite` automatically. The sample activity and local account features can also run offline with just Node 24 and `npm start`. Installation is needed for the optional Neon driver. Run `npm test` for the supplied checks.
+The current starter reports **29 passing tests and 0 failures**. Open the address printed by `npm start`, normally `http://127.0.0.1:3000`. If port 3000 is busy, stop the earlier server with **Ctrl+C** or run `PORT=3001 npm start` if that port is free. The local server uses SQLite and creates `.classroom/data.sqlite` automatically. The classroom sample works offline with Node 24.
 
 ## Try the complete example
 
@@ -30,14 +37,14 @@ Open the local address printed in Terminal, normally `http://127.0.0.1:3000`. St
 
 ## Tuesday on two laptops
 
-In your group's Vercel project, open **Storage** and connect a Neon Postgres database. In project environment settings verify the server-side variable is named `DATABASE_URL` and is assigned to the environments you will test. Redeploy after connecting it. Use the same deployment URL on both laptops for this exercise.
+Partner A imports the public team repository into Vercel while teammates watch. Use the repository root and the **Other** framework preset. Leave Deployment Protection off for these classroom previews. In **Storage**, connect one Neon Postgres database for your team. Set `DATABASE_URL` as a server-side secret for **Production**, then redeploy. Use the live Production URL for the shared room test. PR previews can run the tab-only demo. Keep credentials out of the public repo, browser code, screenshots and Build Log. Use fictional aliases and data, and open the same live URL on both laptops.
 
 1. Partner A selects **Create account**, uses a fictional alias and classroom-only password, and leaves the room-code box empty to create a room. Share the generated code privately with teammates.
 2. Partner B creates **their own** account on the same deployment using the same room code. Both open the shared room panel. The group can choose Early warning, Balanced or Fewer interruptions.
 3. A changes the room choice and clicks **Save room choice**. B watches the current value update without refreshing, then checks the separate room activity list for the alias, action and time. Reverse roles and record three changes. Refresh and confirm the latest value still appears.
 4. Save an individual preference and sign in as a different learner. Individual inputs stay private. Room members can see the shared choice and general activity descriptions.
 
-**Private demo** uses this browser tab. It is enough for Monday’s preview. For Tuesday’s partner test use two accounts in the connected room. Each local development server has its own SQLite file.
+**Private demo** uses this browser tab and works for Day 1. On Day 2, use separate accounts in the same room on the Neon-backed deployment for the shared activity test. Each local server has its own SQLite file.
 
 ## Build your feature across the week
 
@@ -45,12 +52,12 @@ Pick a different feature for each teammate. This track has three starting points
 
 | Day | Your work | Evidence to keep |
 | --- | --- | --- |
-| Monday | Name your user. Make one visible, useful change to the feature they will use. | Your preview, commit, and reviewed pull request. |
-| Tuesday | Make your user’s choice survive reload. Check with a second alias and demonstrate the room activity. | A three-step test a partner can repeat and the observed result. |
-| Wednesday | Connect feedback to the next suggestion in your feature. Hold the inputs fixed, try opposite ratings, and have a classmate test without coaching. | Before/after evidence and the improvement you made. |
-| Thursday | Demo your feature, adapt it to the new request, and explain one decision and one test. | Your merged pull request, final release tag, live link, and a short run/launch note. |
+| Monday | Name your user. Make one visible, useful change to the feature they will use. | Your commit and reviewed pull request. |
+| Tuesday | Read the code behind your feature. Write a failing test, then implement one change that makes the user’s choice survive reload. Check a second alias and show room activity. | Your failing and passing test results and the partner review. |
+| Wednesday | Read the feedback code. Write a failing test, then make one change that connects feedback to the next suggestion. Hold the inputs fixed and try opposite ratings. Have a classmate try your feature without coaching. | Your failing and passing test results, the controlled comparison, and the partner review. |
+| Thursday | Demo your feature, adapt it to the new request, and explain one decision and one test. | Your pull request and test, one release tag for the team, and an app link or recording with run instructions. |
 
-Follow the [individual workshop instructions](exercises/README.md) and [database walkthrough](docs/storage.md). Use `node exercises/check.mjs 1 first-choice` for the first feature checkpoint. Substitute your feature ID and day number (1–3). A fresh starter intentionally leaves these checkpoints open. The working example above lets you study the full interaction before building your feature.
+Follow the [individual workshop instructions](exercises/README.md) and [database walkthrough](docs/storage.md). Use `node exercises/check.mjs 1 first-choice` for the first feature checkpoint. Substitute your feature ID and day number (1–3). These checks build on earlier days and report the first unfinished exercise. Run `npm test` again before asking your teammate to review.
 
 ## Where the pieces live
 
@@ -62,6 +69,6 @@ Follow the [individual workshop instructions](exercises/README.md) and [database
 | `src/service.mjs`, `src/storage.mjs` | Account sessions, room membership, saved records and action history. |
 | `server.mjs`, `api/classroom.mjs`, `vercel.json` | The local web server and the deployed API. |
 
-`src/signals.mjs` generates signals and evaluates causal detections against independent reference times. `data/preview-noise.json` makes the default studies reproducible. Every team can fork and run this repository by itself.
+`src/signals.mjs` generates signals and evaluates causal detections against independent reference times. `data/preview-noise.json` makes the default studies reproducible.
 
-[GitHub fork instructions](https://docs.github.com/en/get-started/start-your-journey/fork-a-repo) · [Vercel Git deployment](https://vercel.com/docs/git) · [Connect Neon to Vercel](https://neon.com/docs/guides/vercel-overview)
+[Create a repository from a GitHub template](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template) · [Vercel Git deployment](https://vercel.com/docs/git) · [Connect Neon to Vercel](https://neon.com/docs/guides/vercel-overview)
