@@ -50,92 +50,139 @@ function table(headers, rows) {
   }
   return t;
 }
+const observedTime = new Intl.DateTimeFormat('en-US', {
+  month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC',
+});
 function draw(v) {
   if (!v) return;
-  const canvas = el('sig-chart'),
-    rect = canvas.getBoundingClientRect();
-  if (!rect.width || !rect.height) return;
+  const canvas = el('sig-chart');
+  const { width, height } = canvas.getBoundingClientRect();
+  if (!width || !height) return;
   const scale = Math.min(2, window.devicePixelRatio || 1);
-  canvas.width = Math.round(rect.width * scale);
-  canvas.height = Math.round(rect.height * scale);
-  const ctx = canvas.getContext('2d'),
-    w = rect.width,
-    h = rect.height,
-    left = 48,
-    right = w - 16,
-    top = 18,
-    bottom = h - 26;
-  ctx.scale(scale, scale);
-  ctx.clearRect(0, 0, w, h);
-  const low = v.stats.min ?? 0,
-    high = v.stats.max ?? 1,
-    pad = Math.max((high - low) * 0.07, high === low ? 0.1 : 1e-9);
-  const min = low - pad,
-    max = high + pad;
-  const x = (i) => left + (i * (right - left)) / Math.max(1, v.values.length - 1),
-    y = (z) => bottom - ((z - min) * (bottom - top)) / (max - min);
-  ctx.font = '11px ui-monospace, monospace';
-  ctx.textAlign = 'right';
-  ctx.fillStyle = '#c5dcd7';
-  ctx.strokeStyle = '#355359';
-  ctx.lineWidth = 1;
-  for (let i = 0; i <= 3; i++) {
-    const val = min + ((max - min) * i) / 3,
-      line = y(val);
-    ctx.beginPath();
-    ctx.moveTo(left, line);
-    ctx.lineTo(right, line);
-    ctx.stroke();
-    ctx.fillText(Number(val.toPrecision(2)).toString(), left - 5, line + 3);
+  const pixelWidth = Math.round(width * scale);
+  const pixelHeight = Math.round(height * scale);
+  if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+    canvas.width = pixelWidth;
+    canvas.height = pixelHeight;
   }
-  const markers = (marks, color, pattern) => {
-    ctx.strokeStyle = color;
-    ctx.setLineDash(pattern);
-    for (const m of marks) {
-      ctx.beginPath();
-      ctx.moveTo(x(m.at), top);
-      ctx.lineTo(x(m.at), bottom);
-      ctx.stroke();
-    }
-    ctx.setLineDash([]);
-  };
-  markers(v.marks, '#b1bbff', [2, 3]);
-  markers(v.alarms, '#eaba6b', [5, 4]);
-  ctx.strokeStyle = '#66e6ba';
-  ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  v.values.forEach((value, i) => (i ? ctx.lineTo(x(i), y(value)) : ctx.moveTo(x(i), y(value))));
-  ctx.stroke();
-  if (v.values.length === 1) {
-    ctx.fillStyle = '#66e6ba';
-    ctx.beginPath();
-    ctx.arc(x(0), y(v.values[0]), 3, 0, 2 * Math.PI);
-    ctx.fill();
-  }
-  ctx.fillStyle = '#c5dcd7';
-  ctx.textAlign = 'left';
-  ctx.fillText('0', left, bottom + 17);
-  ctx.textAlign = 'right';
-  ctx.fillText('sample ' + Math.max(0, v.values.length - 1), right, bottom + 17);
+  const ctx = canvas.getContext('2d');
+  const palette = getComputedStyle(document.documentElement);
+  const chartColor = name => palette.getPropertyValue('--chart-' + name).trim();
+  const readingColor = chartColor('reading');
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  ctx.font = '600 12px system-ui, sans-serif';
+  ctx.fillStyle = chartColor('label');
+  canvas.setAttribute('aria-label', v.name + ' with ' + v.stats.n + ' readings and ' +
+    v.alarms.length + ' estimated changes. Open Latest readings for the data table.');
   if (!v.values.length) {
     ctx.textAlign = 'center';
-    ctx.fillText('Waiting for the first measurement', (left + right) / 2, (top + bottom) / 2);
+    ctx.fillText('Waiting for the first reading', width / 2, height / 2);
+    return;
   }
-  canvas.setAttribute(
-    'aria-label',
-    v.name +
-      ' with ' +
-      v.stats.n +
-      ' readings. ' +
-      v.alarms.length +
-      ' estimated changes. Data and alert times follow below.',
-  );
+
+  const low = v.stats.min;
+  const high = v.stats.max;
+  const padding = Math.max((high - low) * .09, high === low ? .1 : 1e-9);
+  const min = low - padding;
+  const max = high + padding;
+  const ticks = Array.from({ length: 5 }, (_, i) => min + (max - min) * i / 4);
+  const tickLabels = ticks.map(value => Number(value.toPrecision(3)).toString());
+  const left = Math.ceil(Math.max(...tickLabels.map(label => ctx.measureText(label).width))) + 17;
+  const right = width - 15;
+  const top = 16;
+  const bottom = height - 30;
+  const sampleSpan = Math.max(1, v.values.length - 1);
+  const x = i => left + (right - left) * i / sampleSpan;
+  const y = value => bottom - (value - min) * (bottom - top) / (max - min);
+  function line(x1, y1, x2, y2) {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = chartColor('grid');
+  ctx.lineWidth = 1;
+  ctx.textAlign = 'right';
+  ticks.forEach((value, i) => {
+    line(left, y(value), right, y(value));
+    ctx.fillText(tickLabels[i], left - 7, y(value) + 4);
+  });
+  for (let i = 0; i <= 4; i++) {
+    const column = left + (right - left) * i / 4;
+    line(column, top, column, bottom);
+  }
+
+  const shade = ctx.createLinearGradient(0, top, 0, bottom);
+  shade.addColorStop(0, chartColor('fill') + '35');
+  shade.addColorStop(1, chartColor('fill') + '02');
+  function traceReadings() {
+    v.values.forEach((value, i) => ctx.lineTo(x(i), y(value)));
+  }
+  ctx.fillStyle = shade;
+  ctx.beginPath();
+  ctx.moveTo(left, bottom);
+  traceReadings();
+  ctx.lineTo(x(v.values.length - 1), bottom);
+  ctx.closePath();
+  ctx.fill();
+  function marks(events, color, style) {
+    ctx.strokeStyle = color;
+    ctx.setLineDash(style);
+    for (const event of events) line(x(event.at), top, x(event.at), bottom);
+    ctx.setLineDash([]);
+  }
+  marks(v.marks, chartColor('reference'), [1, 4]);
+  marks(v.alarms, chartColor('alert'), [5, 4]);
+  ctx.strokeStyle = readingColor;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(left, y(v.values[0]));
+  traceReadings();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x(v.values.length - 1), y(v.values.at(-1)), 4, 0, 2 * Math.PI);
+  ctx.fillStyle = readingColor;
+  ctx.fill();
+  ctx.strokeStyle = chartColor('surface');
+  ctx.stroke();
+
+  ctx.fillStyle = chartColor('label');
+  ctx.textAlign = 'left';
+  ctx.fillText('Sample 0', left, bottom + 19);
+  ctx.textAlign = 'right';
+  if (v.values.length > 1) {
+    ctx.fillText('Sample ' + (v.values.length - 1), right, bottom + 19);
+  }
+}
+
+function renderReading(v) {
+  const status = el('sig-source-status');
+  const live = v.active === 'runtime' && Boolean(collector);
+  status.dataset.status = live ? 'live' : 'recorded';
+  if (v.simulated) status.textContent = v.playing ? 'Playing simulation' : 'Simulation';
+  else if (v.active === 'runtime') status.textContent = live ? 'Measuring live' : 'Browser measurement';
+  else status.textContent = 'Manual readings';
+  setText('sig-latest-value', number(v.values.at(-1)));
+  setText('sig-latest-unit', v.stats.n ? v.unit : '');
+  const displayedTime = el('sig-latest-time');
+  const timestamp = v.timestamps.at(-1);
+  if (Number.isFinite(timestamp)) {
+    const time = document.createElement('time');
+    time.dateTime = new Date(timestamp).toISOString();
+    time.textContent = observedTime.format(timestamp) + ' UTC';
+    displayedTime.replaceChildren(time);
+  } else {
+    displayedTime.textContent = v.stats.n ? 'Sample ' + (v.stats.n - 1) : 'No readings yet';
+  }
 }
 function stopCapture() {
   clearInterval(collector);
   collector = null;
   el('sig-collect').textContent = 'Start live measurement';
   el('sig-collect').setAttribute('aria-pressed', 'false');
+  if (previous?.active === 'runtime') renderReading(previous);
 }
 function render(v) {
   const changed = sourceKey !== v.active;
@@ -145,7 +192,9 @@ function render(v) {
   }
   sourceKey = v.active;
   previous = v;
+  el('sig-navigation').hidden = false;
   setText('sig-trace-name', v.name);
+  renderReading(v);
   setText('sig-source-copy', descriptions[v.active]);
   el('sig-kind').value = v.active;
   if (!dirty || changed) {
@@ -294,6 +343,26 @@ async function act(action, data = {}, notice = '') {
 function on(id, event, fn) {
   el(id).addEventListener(event, fn);
 }
+function syncTheme() {
+  const root = document.documentElement;
+  const destination = root.dataset.theme === 'light' ? 'dark' : 'light';
+  const background = getComputedStyle(root).getPropertyValue('--page').trim();
+  document.querySelector('meta[name="theme-color"]').content = background;
+  el('theme-toggle').setAttribute('aria-label', 'Switch to ' + destination + ' mode');
+  setText('sig-theme-label', destination === 'dark' ? 'Dark mode' : 'Light mode');
+  draw(previous);
+}
+on('theme-toggle', 'click', () => {
+  const root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+  try {
+    localStorage.setItem('signal-monitor-theme', root.dataset.theme);
+  } catch {
+    // The theme still works for this page when browser storage is blocked.
+  }
+  syncTheme();
+});
+syncTheme();
 on('sig-kind', 'change', () => {
   dirty = false;
   void act('select', { kind: el('sig-kind').value });
@@ -384,6 +453,7 @@ on('sig-collect', 'click', () => {
   collector = setInterval(sampleTiming, 1500);
   setText('sig-collect', 'Stop live measurement');
   el('sig-collect').setAttribute('aria-pressed', 'true');
+  renderReading(previous);
   void sampleTiming();
 });
 on('sig-export', 'click', () => {
@@ -404,7 +474,7 @@ on('sig-export', 'click', () => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) stopCapture();
 });
-window.addEventListener('resize', () => draw(previous));
+new ResizeObserver(() => draw(previous)).observe(el('sig-chart').parentElement);
 setInterval(async () => {
   if (!previous?.playing || refreshing || document.hidden || el('app').hidden) return;
   refreshing = true;
@@ -421,6 +491,7 @@ document.addEventListener('classroom:signout', () => {
   previous = null;
   dirty = false;
   sourceKey = '';
+  el('sig-navigation').hidden = true;
   el('sig-brief').reset();
   el('sig-values').value = '';
   message();

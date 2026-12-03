@@ -5,9 +5,17 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="classroom-track" content="signals" />
     <meta name="classroom-room-heading" content="Monitoring goal for this room" />
-    <meta name="theme-color" content="#111f30" />
+    <meta name="theme-color" content="#111326" />
     <title>Signal Monitor · Research studio</title>
     <link rel="icon" href="data:," />
+    <script>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('signal-monitor-theme') === 'light' ? 'light' : 'dark';
+      } catch {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    </script>
     <link rel="stylesheet" href="/classroom.css" />
     <link rel="stylesheet" href="/track.css" />
     <script type="module" src="/track.mjs"></script>
@@ -16,29 +24,36 @@
   <body>
     <header class="sig-header">
       <div class="sig-wrap sig-header-row">
-        <a class="sig-brand" href="#sig-title" aria-label="Signal Monitor home"
-          ><span class="sig-mark" aria-hidden="true">∿</span> Signal Monitor</a
-        >
-        <span class="sig-header-right">Research studio</span>
+        <a class="sig-brand" href="/" aria-label="Signal Monitor home">
+          <span class="sig-mark" aria-hidden="true"></span> Signal Monitor
+        </a>
+        <nav id="sig-navigation" aria-label="Workspace" hidden>
+          <a href="#sig-trace-name">Signal</a>
+          <a href="#sig-brief-title">Settings</a>
+          <a href="#student-feature">Workshop</a>
+        </nav>
+        <button id="theme-toggle" type="button" aria-label="Switch to light mode">
+          <span class="sig-theme-icon" aria-hidden="true"></span><span id="sig-theme-label">Light mode</span>
+        </button>
       </div>
     </header>
     <div class="sig-wrap">
       <section class="sig-intro" aria-labelledby="sig-title">
         <h1 id="sig-title">Find the change.</h1>
         <p>
-          Watch a signal, choose the change you care about, and check how early your detector
-          catches it.
+          Watch a series, test your detector, and see which alerts work for your research.
         </p>
+        <div class="sig-welcome-plot" aria-hidden="true"></div>
       </section>
       <section id="classroom"></section>
       <main id="app" hidden>
         <div id="sig-message" role="status" aria-live="polite"></div>
         <div class="sig-workspace">
-          <section class="sig-panel sig-trace">
+          <section class="sig-panel sig-trace" aria-labelledby="sig-trace-name">
             <div class="sig-panel-top">
               <div>
-                <span class="sig-kicker">Observation desk</span>
-                <h2 id="sig-trace-name">Signal trace</h2>
+                <p id="sig-source-status" class="sig-source-status"></p>
+                <h2 id="sig-trace-name" tabindex="-1">Signal trace</h2>
               </div>
               <label class="sig-compact"
                 >Signal
@@ -51,6 +66,16 @@
               </label>
             </div>
             <p id="sig-source-copy" class="sig-note"></p>
+            <div class="sig-readout">
+              <div class="sig-latest">
+                <span class="sig-stat-label">Latest reading</span>
+                <div class="sig-latest-value">
+                  <strong id="sig-latest-value">—</strong><span id="sig-latest-unit"></span>
+                </div>
+                <span id="sig-latest-time"></span>
+              </div>
+              <div id="sig-metrics" class="sig-metrics"></div>
+            </div>
             <div class="sig-chart-area">
               <canvas id="sig-chart" role="img" aria-label="Plot of the observed signal"></canvas>
             </div>
@@ -61,7 +86,6 @@
                 ><i class="sig-truth-dot"></i> Reference change</span
               >
             </div>
-            <div id="sig-metrics" class="sig-metrics"></div>
             <div id="sig-playbar" class="sig-data-controls">
               <label
                 >Random seed<input id="sig-seed" type="number" min="0" max="4294967295" step="1"
@@ -101,9 +125,8 @@
               <div id="sig-recent"></div>
             </details>
           </section>
-          <section class="sig-panel sig-brief">
-            <span class="sig-kicker">Monitoring brief</span>
-            <h2>What are you looking for?</h2>
+          <section class="sig-panel sig-brief" aria-labelledby="sig-brief-title">
+            <h2 id="sig-brief-title" tabindex="-1">Monitoring brief</h2>
             <form id="sig-brief">
               <div id="sig-custom-fields" hidden>
                 <label>Measurement name<input id="sig-name" maxlength="48" /></label
@@ -162,21 +185,18 @@
               <button id="sig-save" class="sig-primary" type="submit">Save monitoring brief</button>
             </form>
           </section>
-          <section class="sig-panel sig-evidence">
-            <span class="sig-kicker">Detector evidence</span>
-            <h2>Where did it change?</h2>
+          <section class="sig-panel sig-evidence" aria-labelledby="sig-evidence-title">
+            <h2 id="sig-evidence-title">Detector evidence</h2>
             <p class="sig-note" id="sig-detector-summary"></p>
             <div id="sig-alarms"></div>
             <button id="sig-reference" type="button">Compare with reference changes</button>
             <p class="sig-note" id="sig-reference-hint"></p>
             <div id="sig-score"></div>
           </section>
-          <section class="sig-panel sig-feedback">
-            <span class="sig-kicker">Adaptive settings</span>
-            <h2>Which alerts suit you?</h2>
+          <section class="sig-panel sig-feedback" id="sig-feedback" aria-labelledby="sig-feedback-title">
+            <h2 id="sig-feedback-title">Adaptive settings</h2>
             <p class="sig-note">
-              Ask for a setting, then rate whether it suits your research goal. Your feedback helps
-              choose the next setting. You decide when to apply it.
+              Ask for a setting and rate how well it fits your goal. The next suggestion uses your feedback.
             </p>
             <button id="sig-suggest" type="button" class="sig-primary">
               Suggest an alert setting
@@ -193,7 +213,7 @@
             </div>
           </section>
         </div>
-        <section id="student-feature"></section>
+        <section id="student-feature" class="sig-panel" aria-label="Student workshop" tabindex="-1"></section>
       </main>
     </div>
   </body>

@@ -105,21 +105,24 @@ export function boot({ render }) {
           <button type="button" id="class-logout">Sign out</button>
         </div>
       </div>
-      <form id="class-room-pick" hidden aria-labelledby="class-room-pick-title">
-        <div>
-          <h3 id="class-room-pick-title">Shared room choice</h3>
-          <output id="class-room-current" aria-live="polite"></output>
-        </div>
-        <div class="class-room-controls">
-          <label for="class-room-choice">Room choice</label>
-          <select id="class-room-choice" required></select>
-          <button id="class-save-room-choice" type="submit">Save room choice</button>
-        </div>
-      </form>
-      <details id="class-activity" hidden>
-        <summary>Room activity <span id="class-activity-count"></span></summary>
-        <p>Shared actions from the latest 60 entries, newest first. Updates automatically.</p>
-        <ol id="class-activity-list"></ol>
+      <details id="class-room-tools" hidden>
+        <summary>Room options</summary>
+        <form id="class-room-pick" hidden aria-labelledby="class-room-pick-title">
+          <div>
+            <h3 id="class-room-pick-title">Shared room choice</h3>
+            <output id="class-room-current" aria-live="polite"></output>
+          </div>
+          <div class="class-room-controls">
+            <label for="class-room-choice">Room choice</label>
+            <select id="class-room-choice" required></select>
+            <button id="class-save-room-choice" type="submit">Save room choice</button>
+          </div>
+        </form>
+        <details id="class-activity" hidden>
+          <summary>Room activity <span id="class-activity-count"></span></summary>
+          <p>Shared actions from the latest 60 entries, newest first. Updates automatically.</p>
+          <ol id="class-activity-list"></ol>
+        </details>
       </details>
     </section>
     <p id="class-status" class="class-status" role="status" aria-live="polite"></p>`;
@@ -135,6 +138,7 @@ export function boot({ render }) {
   const submitButton = el('#class-submit');
   const signoutButton = el('#class-logout');
   const copyRoomButton = el('#class-copy-room');
+  const roomTools = el('#class-room-tools');
   const activity = el('#class-activity');
   const pickForm = el('#class-room-pick');
   const pickSelect = el('#class-room-choice');
@@ -203,6 +207,8 @@ export function boot({ render }) {
     member.hidden = true;
     entry.hidden = false;
     form.hidden = true;
+    roomTools.open = false;
+    roomTools.hidden = true;
     activity.open = false;
     activity.hidden = true;
     pickForm.hidden = true;
@@ -263,6 +269,7 @@ export function boot({ render }) {
     entry.hidden = true;
     member.hidden = false;
     app.hidden = false;
+    roomTools.hidden = demo;
     activity.hidden = demo;
     copyRoomButton.hidden = demo;
     signoutButton.textContent = demo ? 'End demo' : 'Sign out';
