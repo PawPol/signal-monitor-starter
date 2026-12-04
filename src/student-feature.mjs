@@ -38,6 +38,21 @@ export function studentView(state) {
   return {...cards[0], cards};
 }
 
+const defaultActivity = {
+  save: 'Saved a starting choice on a workshop alert card.',
+  rate: 'Rated a suggestion on a workshop alert card.',
+};
+
+// Each feature file names the generic activity log messages for its own card.
+// Clearing a choice (saving No starting preference) uses clear:, then save:.
+export function activityMessage(module, kind) {
+  for (const key of kind === 'clear' ? ['clear', 'save'] : [kind]) {
+    const text = module.activity?.[key];
+    if (typeof text === 'string' && text.trim()) return text.trim();
+  }
+  return defaultActivity[kind === 'clear' ? 'save' : kind];
+}
+
 export function applyStudent(state, action, input = {}) {
   const featureId = input.feature ?? 'first-choice';
   const entry = registry.find(item => item.id === featureId);
@@ -51,7 +66,7 @@ export function applyStudent(state, action, input = {}) {
         throw new Error('Pick a currently available option or clear your choice.');
       }
       entry.module.saveChoice(project, input.choice);
-      activity = 'Saved a starting choice on a workshop alert card.';
+      activity = activityMessage(entry.module, input.choice === '' ? 'clear' : 'save');
       break;
     }
     case 'student.suggest': {
@@ -63,6 +78,7 @@ export function applyStudent(state, action, input = {}) {
         arm: {id: top.id, features: [...top.features], prior: top.prior,
           learned: top.learned, score: top.score},
       };
+      activity = activityMessage(entry.module, 'suggest');
       break;
     }
     case 'student.rate': {
@@ -71,7 +87,7 @@ export function applyStudent(state, action, input = {}) {
       }
       if (input.reward !== 1 && input.reward !== -1) throw new Error('Choose a positive or negative rating.');
       entry.module.recordVote(project, project.offer, input.reward);
-      activity = 'Rated a suggestion on a workshop alert card.';
+      activity = activityMessage(entry.module, 'rate');
       break;
     }
     default:

@@ -235,10 +235,11 @@ export function apply(state, action, input = {}) {
         previous = at;
         return { at, value };
       });
+      const fresh = s.points.length === 0;
       s.points.push(...points);
-      return {
-        activity: kind === 'custom' ? 'Added measurements' : 'Recorded a browser measurement',
-      };
+      // Live timing records every 1.5 seconds; only the start of a series belongs in the room activity.
+      if (kind === 'custom') return { activity: 'Added measurements' };
+      return fresh ? { activity: 'Started a browser measurement' } : undefined;
     }
     case 'resetSeries':
       if (simulated(kind) || input.kind !== kind || input.confirm !== true)

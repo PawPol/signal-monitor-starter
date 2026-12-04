@@ -121,6 +121,9 @@ export function rank(arms, observations = {}) {
     Array.from({length: dimension}, (_, j) => i === j ? 1 : 0));
   const target = Array(dimension).fill(0);
   for (const [, row] of rows) {
+    if (!row || typeof row !== 'object' || !Array.isArray(row.features)) {
+      throw new Error('Record each rating with observe(history, decisionId, arm, reward).');
+    }
     const prior = checkArm(row, dimension);
     checkReward(row.reward);
     for (let i = 0; i < dimension; i++) {
