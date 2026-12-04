@@ -43,11 +43,13 @@ const defaultActivity = {
   rate: 'Rated a suggestion on a workshop alert card.',
 };
 
-// Each feature file names the generic room activity for its own card.
-// Clearing a choice falls back to the save message.
+// Each feature file names the generic activity log messages for its own card.
+// Clearing a choice (saving No starting preference) uses clear:, then save:.
 export function activityMessage(module, kind) {
-  const own = module.activity?.[kind] ?? (kind === 'clear' ? module.activity?.save : undefined);
-  if (typeof own === 'string' && own.trim()) return own.trim();
+  for (const key of kind === 'clear' ? ['clear', 'save'] : [kind]) {
+    const text = module.activity?.[key];
+    if (typeof text === 'string' && text.trim()) return text.trim();
+  }
   return defaultActivity[kind === 'clear' ? 'save' : kind];
 }
 

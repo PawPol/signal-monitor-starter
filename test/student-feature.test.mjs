@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {initialState, studentCandidates} from '../src/track.mjs';
 import {activityMessage, applyStudent, studentView} from '../src/student-feature.mjs';
+import * as firstChoice from '../src/features/first-choice.mjs';
 
 const keys = ['first-choice', 'early-alert', 'quiet-shift'];
 const card = (state, id) => studentView(state).cards.find(card => card.id === id);
@@ -33,9 +34,13 @@ test('a workshop suggestion is issued only for the requested feature and account
   applyStudent(a, 'student.suggest', {feature: keys[2]});
   assert.notEqual(card(a, keys[2]).offer.decisionId, first.decisionId);
   assert.equal(card(a, keys[1]).count, 0);
-  assert.deepEqual(applyStudent(b, 'student.suggest', {feature: keys[0]}), {}, 'A suggestion logs nothing by default.');
+  const named = activityMessage(firstChoice, 'suggest');
+  assert.deepEqual(applyStudent(b, 'student.suggest', {feature: keys[0]}), named ? {activity: named} : {},
+    'A suggestion logs only a message its card names.');
+  assert.equal(activityMessage({activity: {save: 'Saved.', rate: 'Rated.'}}, 'suggest'), undefined);
   assert.equal(activityMessage({activity: {suggest: ' Asked for a suggestion. '}}, 'suggest'), 'Asked for a suggestion.');
   assert.equal(activityMessage({activity: {save: 'Saved a choice.'}}, 'clear'), 'Saved a choice.');
+  assert.equal(activityMessage({activity: {save: 'Saved a choice.', clear: ''}}, 'clear'), 'Saved a choice.');
   assert.match(activityMessage({}, 'rate'), /^Rated a suggestion/);
   assert.equal(activityMessage({activity: {suggest: 42}}, 'suggest'), undefined);
 });
