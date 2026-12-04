@@ -4,7 +4,7 @@ Build a research application for someone watching a changing measurement. Choose
 
 ## Open this starter from Slack
 
-1. Sign in to GitHub with your own school-approved account and accept your invitation to the source repository. If GitHub shows a 404, check which account is signed in and ask the Guide to verify access.
+1. Sign in to GitHub with your own school-approved account and open the starter link from Slack.
 2. Partner A selects **Use this template → Create a new repository** and creates one **public** repository for the pair or trio. Teammates watch the setup. Partner A shares the team repo link and invites every teammate through **Settings → Collaborators**. Each teammate accepts with their own account.
 3. On Day 1, each student opens **Code → Local → HTTPS** in the **team repository** and copies its clone URL. In Terminal, replace the example URL and folder name with your team’s values.
 

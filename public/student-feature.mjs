@@ -61,7 +61,7 @@ function mountWorkshop(root) {
     lastSaved = card.choice;
     const offer = card.offer;
     root.querySelector('#student-result').textContent = offer
-      ? `Your suggestion: ${offer.label}. Learned adjustment: ${offer.learned.toFixed(2)}. Recorded ratings: ${card.count}.`
+      ? `Your suggestion: ${offer.label}. Learned adjustment: ${Number.isFinite(offer.learned) ? offer.learned.toFixed(2) : 'not reported'}. Recorded ratings: ${card.count}.`
       : 'Ask for a suggestion to see which option the card would try first.';
     root.querySelector('#student-votes').hidden = !offer;
     root.querySelector('#student-up').setAttribute('aria-pressed', String(offer?.reward === 1));
@@ -95,7 +95,7 @@ function mountWorkshop(root) {
     run('student.suggest', {}, 'A suggestion is ready.'));
   for (const [id, reward] of [['student-up', 1], ['student-down', -1]]) {
     root.querySelector('#' + id).addEventListener('click', () => {
-      if (current?.offer) run('student.rate', {decisionId: current.offer.decisionId, reward}, 'Rating saved.');
+      if (current?.offer) run('student.rate', {decisionId: current.offer.decisionId, reward}, 'Rating saved. Ask for another suggestion to see what this card learned.');
     });
   }
 

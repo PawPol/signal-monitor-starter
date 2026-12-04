@@ -65,6 +65,7 @@ test('rank and vote reject malformed input without adding a vote', () => {
   assert.throws(() => rank([A, A]));
   assert.throws(() => rank([A, {id:'bad',features:[1]}]));
   assert.throws(() => rank([{...A, prior: Infinity}]));
+  assert.throws(() => rank([A], {d: 1}), /observe/);
   assert.deepEqual(history, {});
 });
 

@@ -251,7 +251,10 @@ test('a gap in real-time sampling cannot manufacture an alert from measurements 
     { at: 15500, value: 12 },
     { at: 17000, value: 12 },
   ];
-  apply(s, 'record', { kind: 'runtime', points });
+  assert.equal(apply(s, 'record', { kind: 'runtime', points: points.slice(0, 1) }).activity,
+    'Started a browser measurement');
+  assert.equal(apply(s, 'record', { kind: 'runtime', points: points.slice(1) }), undefined,
+    'Live timing samples must not flood the shared room activity.');
   assert.equal(view(s).alarms.length, 0);
 });
 

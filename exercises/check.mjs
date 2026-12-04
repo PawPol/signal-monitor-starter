@@ -50,6 +50,10 @@ function checkTuesday() {
   }
   act(user, 'save', {choice: ''});
   assert.equal(card(user).choice, '', 'Clearing a choice should persist.');
+  const asker = initialState();
+  const asked = act(asker, 'suggest');
+  const offered = card(asker).offer;
+  assert.ok(!asked.activity || !asked.activity.includes(offered.label), 'Keep the suggestion message generic.');
 }
 
 function checkWednesday() {
@@ -58,10 +62,18 @@ function checkWednesday() {
   act(positive, 'suggest'); act(negative, 'suggest');
   const shown = card(positive).offer;
   assert.equal(card(negative).offer.id, shown.id, 'Start both users from the same offered option.');
-  act(positive, 'rate', {decisionId: shown.decisionId, reward: 1});
+  const rated = act(positive, 'rate', {decisionId: shown.decisionId, reward: 1});
+  assert.ok(rated.activity && !rated.activity.includes(shown.label), 'Log a generic rating action.');
   act(negative, 'rate', {decisionId: card(negative).offer.decisionId, reward: -1});
   act(positive, 'rate', {decisionId: shown.decisionId, reward: 1});
   assert.equal(card(positive).count, 1, 'Retrying one rating should count once.');
+  const repeat = {choice: '', observations: {}, offer: null, nextDecision: 1};
+  for (const decisionId of [feature + '-first', feature + '-second']) {
+    repeat.offer = {decisionId, label: shown.label, arm: positive.student.cards[feature].offer.arm};
+    owner.recordVote(repeat, repeat.offer, 1);
+  }
+  assert.equal(Object.keys(repeat.observations).length, 2,
+    'Store each rating under its displayed decision ID, even when the same option is shown again.');
   function learnedFor(state) {
     const eligible = owner.eligibleOptions(studentCandidates(state));
     const scores = owner.scoreChoices(eligible, state.student.cards[feature]);
