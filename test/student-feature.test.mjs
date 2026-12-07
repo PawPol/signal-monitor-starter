@@ -3,21 +3,24 @@ import test from 'node:test';
 import {initialState, studentCandidates} from '../src/track.mjs';
 import {activityMessage, applyStudent, studentView} from '../src/student-feature.mjs';
 import * as firstChoice from '../src/features/first-choice.mjs';
+import * as earlyAlert from '../src/features/early-alert.mjs';
+import * as quietShift from '../src/features/quiet-shift.mjs';
 
 const keys = ['first-choice', 'early-alert', 'quiet-shift'];
+const modules = [firstChoice, earlyAlert, quietShift];
 const card = (state, id) => studentView(state).cards.find(card => card.id === id);
 
-test('the three workshop features draw their shortlists from real eligible options', () => {
+test('each workshop feature draws its shortlist from real eligible options', () => {
+  // Students change eligibleOptions in their own card, so check the wiring, not one filter.
   const state = initialState();
   const all = studentCandidates(state);
   const cards = studentView(state).cards;
   assert.deepEqual(cards.map(card => card.id), keys);
-  assert.deepEqual(cards[0].options.map(option => option.id), all.map(option => option.id));
-  for (const card of cards.slice(1)) {
-    assert.ok(card.options.length >= 2 && card.options.length < all.length);
+  cards.forEach((card, index) => {
+    assert.ok(card.options.length >= 1, card.id + ' needs at least one eligible choice.');
+    assert.deepEqual(card.options.map(option => option.id), modules[index].eligibleOptions(all).map(option => option.id));
     assert.ok(card.options.every(option => all.some(candidate => candidate.id === option.id)));
-  }
-  assert.notDeepEqual(cards[1].options, cards[2].options);
+  });
   assert.equal(state.student, undefined, 'Reading an account must not create a student record.');
 });
 
