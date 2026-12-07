@@ -1,11 +1,11 @@
-# Follow a save from one laptop to another
+# Follow a save from one window to another
 
-For a two-laptop test, open the same Vercel deployment on both devices. Connect Neon to that project, enable the variable for the deployment environment, and redeploy. Each partner registers a fictional alias in the same room and chooses a classroom-only password. For a local rehearsal on one computer, open the same localhost address in two separate browser profiles.
+For a two-window test, open the same live link on two laptops, or in a normal and a private window on one laptop. Connect Neon to that project, enable the variable for the deployment environment, and redeploy. Each partner registers a fictional alias in the same room and chooses a classroom-only password. For a local rehearsal on one computer, open the same localhost address in two separate browser profiles.
 
-1. On the first laptop, save a new **shared room choice**. The screen sends a JSON request to `POST /api/classroom` with the action `room.pick`, the selected preset, and a new request ID.
+1. In the first window, save a new **shared room choice**. The screen sends a JSON request to `POST /api/classroom` with the action `room.pick`, the selected preset, and a new request ID.
 2. The server reads the cookie to identify the member and room. It checks the preset against `src/room.mjs`. One database transaction writes the choice, records the action with its author and time, and remembers the request ID.
-3. Leave the second laptop open. Its next account refresh reads the shared choice and history. The room shows the new value. Each member's research brief, measurements, and feedback remain private. A different room has an independent board.
-4. Reload the first laptop. A successful save comes back from the database. In Neon's table view, open `sprint_room_picks` to see the saved preset and `sprint_activity` to see its room event. Make one more change. One row holds the current choice while the activity records each accepted change. Use fictional values for the exercise.
+3. Leave the second window open. Its next account refresh reads the shared choice and history. The room shows the new value. Each member's research brief, measurements, and feedback remain private. A different room has an independent board.
+4. Reload the first window. A successful save comes back from the database. In Neon's table view, open `sprint_room_picks` to see the saved preset and `sprint_activity` to see its room event. Make one more change. One row holds the current choice while the activity records each accepted change. Use fictional values for the exercise.
 
 ## Where the data lives
 
