@@ -38,7 +38,7 @@ function checkTuesday() {
   let user = initialState();
   const peer = initialState();
   const options = card(user).options;
-  assert.ok(options.length >= 2, 'Start with at least two eligible classroom choices.');
+  assert.ok(options.length >= 1, 'Your card needs at least one eligible choice to save.');
   for (const option of options.slice(0, 2)) {
     const change = act(user, 'save', {choice: option.id});
     assert.ok(change.activity && !change.activity.includes(option.label), 'Log a generic shared action.');

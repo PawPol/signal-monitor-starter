@@ -6,7 +6,7 @@ import {rank} from '../bandit.mjs';
 export const title = 'My early warning';
 export const question = 'Which early-warning setting would you like to try?';
 
-// Tuesday: the activity log under Room settings and activity shows these messages
+// Tuesday: the activity log under Room activity shows these messages
 // with your alias and the time. Keep every message generic: never name the option a user picked.
 // You can add one more, such as suggest: (Suggest for me) or clear: (saving No starting preference),
 // and test it.
